@@ -1,0 +1,43 @@
+# id|en|el|de|fr|es|it|pt|nl
+cat|Cat by the window|Γάτα στο παράθυρο|Katze am Fenster|Chat à la fenêtre|Gato en la ventana|Gatto alla finestra|Gato à janela|Kat bij het raam
+city|City at sunset|Πόλη στο ηλιοβασίλεμα|Stadt im Sonnenuntergang|Ville au coucher du soleil|Ciudad al atardecer|Città al tramonto|Cidade ao pôr do sol|Stad bij zonsondergang
+island|Island morning|Πρωινό στο νησί|Morgen auf der Insel|Matin sur l’île|Mañana en la isla|Mattino sull’isola|Manhã na ilha|Ochtend op het eiland
+flower|Dahlia and butterflies|Ντάλια και πεταλούδες|Dahlie mit Schmetterlingen|Dahlia et papillons|Dalia y mariposas|Dalia e farfalle|Dália e borboletas|Dahlia met vlinders
+tulips|Tulips in a vase|Τουλίπες στο βάζο|Tulpen in der Vase|Tulipes dans un vase|Tulipanes en un jarrón|Tulipani nel vaso|Tulipas num vaso|Tulpen in een vaas
+lighthouse|Lighthouse|Ο φάρος|Leuchtturm|Le phare|El faro|Il faro|O farol|Vuurtoren
+toucan|Toucan in the jungle|Τουκάν στη ζούγκλα|Tukan im Dschungel|Toucan dans la jungle|Tucán en la selva|Tucano nella giungla|Tucano na selva|Toekan in de jungle
+balloons|Hot-air balloons|Αερόστατα|Heißluftballons|Montgolfières|Globos aerostáticos|Mongolfiere|Balões de ar quente|Luchtballonnen
+turtle|Sea turtle|Θαλάσσια χελώνα|Meeresschildkröte|Tortue marine|Tortuga marina|Tartaruga marina|Tartaruga marinha|Zeeschildpad
+owl|Night owl|Κουκουβάγια τη νύχτα|Eule in der Nacht|Chouette de nuit|Búho en la noche|Gufo nella notte|Coruja à noite|Uil in de nacht
+canal|Canal houses|Σπίτια στο κανάλι|Häuser am Kanal|Maisons sur le canal|Casas junto al canal|Case sul canale|Casas no canal|Grachtenhuizen
+peacock|Peacock|Παγώνι|Pfau|Paon|Pavo real|Pavone|Pavão|Pauw
+cake|Celebration cake|Γιορτινή τούρτα|Festtagstorte|Gâteau de fête|Tarta de fiesta|Torta di festa|Bolo de festa|Feesttaart
+butterfly|Midnight butterfly|Πεταλούδα του μεσονυχτίου|Mitternachtsfalter|Papillon de minuit|Mariposa de medianoche|Farfalla di mezzanotte|Borboleta da meia-noite|Middernachtvlinder
+sunflowers|Sunflowers|Ηλιοτρόπια|Sonnenblumen|Tournesols|Girasoles|Girasoli|Girassóis|Zonnebloemen
+cacti|Cacti in pots|Κάκτοι σε γλάστρες|Kakteen im Topf|Cactus en pot|Cactus en macetas|Cactus in vaso|Catos em vasos|Cactussen in potten
+mountain|Mountain lake|Λίμνη στο βουνό|Bergsee|Lac de montagne|Lago de montaña|Lago di montagna|Lago na montanha|Bergmeer
+cabin|Snowy cabin|Χιονισμένο σπιτάκι|Hütte im Schnee|Chalet sous la neige|Cabaña nevada|Baita innevata|Cabana na neve|Huisje in de sneeuw
+dog|Dog in the garden|Σκύλος στον κήπο|Hund im Garten|Chien au jardin|Perro en el jardín|Cane in giardino|Cão no jardim|Hond in de tuin
+rabbit|Rabbit with a carrot|Κουνέλι με καρότο|Hase mit Karotte|Lapin à la carotte|Conejo con zanahoria|Coniglio con carota|Coelho com cenoura|Konijn met wortel
+panda|Panda|Πάντα|Panda|Panda|Panda|Panda|Panda|Panda
+whale|Whale|Φάλαινα|Wal|Baleine|Ballena|Balena|Baleia|Walvis
+flamingo|Flamingo|Φλαμίνγκο|Flamingo|Flamant rose|Flamenco|Fenicottero|Flamingo|Flamingo
+fruit|Fruit bowl|Φρουτιέρα|Obstschale|Coupe de fruits|Frutero|Fruttiera|Fruteira|Fruitschaal
+poppies|Poppy field|Παπαρούνες στο λιβάδι|Mohnfeld|Champ de coquelicots|Campo de amapolas|Campo di papaveri|Campo de papoilas|Klaprozenveld
+lotus|Lotus pond|Λίμνη με λωτούς|Lotusteich|Étang aux lotus|Estanque de lotos|Stagno di loti|Lago de lótus|Lotusvijver
+autumn|Autumn path|Φθινοπωρινό μονοπάτι|Herbstweg|Chemin d’automne|Sendero de otoño|Sentiero d’autunno|Caminho de outono|Herfstpad
+lavender|Lavender fields|Χωράφια λεβάντας|Lavendelfelder|Champs de lavande|Campos de lavanda|Campi di lavanda|Campos de lavanda|Lavendelvelden
+elephant|Elephant|Ελέφαντας|Elefant|Éléphant|Elefante|Elefante|Elefante|Olifant
+fox|Fox in the forest|Αλεπού στο δάσος|Fuchs im Wald|Renard dans la forêt|Zorro en el bosque|Volpe nel bosco|Raposa na floresta|Vos in het bos
+acropolis|Temple on the hill|Ο ναός στον λόφο|Tempel auf dem Hügel|Temple sur la colline|Templo en la colina|Tempio sulla collina|Templo na colina|Tempel op de heuvel
+paris|Evening in Paris|Βράδυ στο Παρίσι|Abend in Paris|Soir à Paris|Tarde en París|Sera a Parigi|Fim de tarde em Paris|Avond in Parijs
+seahorse|Seahorse|Ιππόκαμπος|Seepferdchen|Hippocampe|Caballito de mar|Cavalluccio marino|Cavalo-marinho|Zeepaardje
+teatime|Tea time|Ώρα για τσάι|Teestunde|L’heure du thé|La hora del té|L’ora del tè|Hora do chá|Theetijd
+mandala|Flower mandala|Μάνταλα με πέταλα|Blüten-Mandala|Mandala de pétales|Mandala de pétalos|Mandala di petali|Mandala de pétalas|Bloemenmandala
+fuji|Cherry blossoms|Ανθισμένες κερασιές|Kirschblüten|Cerisiers en fleurs|Cerezos en flor|Ciliegi in fiore|Cerejeiras em flor|Kersenbloesem
+windmill|Windmill and tulips|Ανεμόμυλος και τουλίπες|Windmühle und Tulpen|Moulin et tulipes|Molino y tulipanes|Mulino e tulipani|Moinho e tulipas|Molen en tulpen
+lion|Lion|Λιοντάρι|Löwe|Lion|León|Leone|Leão|Leeuw
+london|London street|Δρόμος στο Λονδίνο|Straße in London|Rue de Londres|Calle de Londres|Strada di Londra|Rua de Londres|Straat in Londen
+venice|Gondola in Venice|Γόνδολα στη Βενετία|Gondel in Venedig|Gondole à Venise|Góndola en Venecia|Gondola a Venezia|Gôndola em Veneza|Gondel in Venetië
+octopus|Octopus|Χταπόδι|Krake|Pieuvre|Pulpo|Polpo|Polvo|Octopus
+parrot|Parrot|Παπαγάλος|Papagei|Perroquet|Loro|Pappagallo|Papagaio|Papegaai

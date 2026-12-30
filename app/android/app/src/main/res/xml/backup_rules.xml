@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older: the two files with the colours go to the person's Google backup, and nothing else -->
+<full-backup-content>
+    <include domain="file" path="bob-colors-a.json" />
+    <include domain="file" path="bob-colors-b.json" />
+</full-backup-content>

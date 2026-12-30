@@ -1,0 +1,10 @@
+node_modules/
+__pycache__/
+web/index.html
+web/store.html
+app/www/
+*.jks
+*.p12
+*.p8
+*.mobileprovision
+web/source/tests/*.png

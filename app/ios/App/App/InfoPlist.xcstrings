@@ -1,0 +1,112 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "CFBundleDisplayName": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bob's Coloring Book"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ζωγραφική με τον Bob"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bobs Malbuch"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le coloriage de Bob"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El libro de colorear de Bob"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il libro da colorare di Bob"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O livro de colorir do Bob"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bobs kleurboek"
+          }
+        }
+      }
+    },
+    "NSUserTrackingUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This lets the ad partner show ads that fit you better. The app works the same if you say no."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Έτσι ο συνεργάτης διαφημίσεων δείχνει διαφημίσεις που σου ταιριάζουν περισσότερο. Αν πεις όχι, η εφαρμογή δουλεύει το ίδιο."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So kann der Werbepartner passendere Werbung zeigen. Die App funktioniert genauso, wenn du ablehnst."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cela permet au partenaire publicitaire de montrer des publicités plus adaptées. L’app fonctionne pareil si tu refuses."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Así el socio publicitario puede mostrar anuncios más adecuados para ti. La app funciona igual si dices que no."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Così il partner pubblicitario può mostrare annunci più adatti a te. L’app funziona allo stesso modo se rifiuti."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assim, o parceiro de publicidade pode mostrar anúncios mais adequados. A app funciona da mesma forma se recusares."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zo kan de advertentiepartner reclame tonen die beter bij je past. De app werkt hetzelfde als je nee zegt."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

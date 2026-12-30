@@ -1,0 +1,8 @@
+{
+  "appId": "com.bobscoloringbook.app",
+  "appName": "Bob's Coloring Book",
+  "webDir": "www",
+  "backgroundColor": "#2563a8",
+  "ios": { "contentInset": "never", "backgroundColor": "#2563a8", "allowsLinkPreview": false },
+  "android": { "backgroundColor": "#2563a8", "allowMixedContent": false, "webContentsDebuggingEnabled": false }
+}

@@ -1,0 +1,25 @@
+# Compiles the iPhone app for the simulator, unsigned. It proves the project builds; it uploads nothing.
+name: iOS build check
+on:
+  workflow_dispatch: # by hand only: Mac minutes are few in a private repository
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Build the app and copy it into the phone project
+        working-directory: app
+        run: |
+          npm ci
+          npm run sync
+      - name: Build for the simulator
+        run: |
+          set -o pipefail
+          echo "::notice::$(xcodebuild -version | tr '\n' ' ')"
+          xcodebuild -project app/ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { grep -E "error:|FAILED" build.log | head -20 | while read -r l; do echo "::error::$l"; done; tail -60 build.log; exit 1; }
+          echo "::notice::$(grep -E 'BUILD SUCCEEDED' build.log) / app Swift files compiled: $(grep -c 'SceneDelegate.swift' build.log)"

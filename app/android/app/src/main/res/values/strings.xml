@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Bob\'s Coloring Book</string>
+    <string name="title_activity_main">Bob\'s Coloring Book</string>
+    <string name="package_name" translatable="false">com.bobscoloringbook.app</string>
+    <string name="custom_url_scheme" translatable="false">com.bobscoloringbook.app</string>
+    <!-- TEST: Google's public demo AdMob app ID. Replace with the real one before the release -->
+    <string name="admob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
+</resources>

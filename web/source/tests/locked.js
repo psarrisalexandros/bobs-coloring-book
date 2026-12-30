@@ -1,0 +1,5 @@
+(async()=>{const id=process.argv[2],p=await require('./lib').start();await p.tap(`[data-id=${id}]`);await p.waitForTimeout(300);await p.tap('#lock');await p.waitForTimeout(100);
+const a=p.art.find(x=>x.id===id),pts=[];for(let k=0;k<a.regs.length;k++)pts.push(await p.pt(id,k));
+// taps are sent as pointer events inside the page, which is much quicker than one browser call each
+const ms=await p.evaluate(async pts=>{const cv=document.getElementById('cv'),T=[];for(const[x,y]of pts){const t=performance.now();for(const n of['pointerdown','pointerup'])cv.dispatchEvent(new PointerEvent(n,{pointerId:1,clientX:x,clientY:y,bubbles:true}));T.push(performance.now()-t);await new Promise(r=>setTimeout(r,8))}T.sort((a,b)=>a-b);return T[Math.floor(T.length*.95)]},pts);
+await p.waitForTimeout(1200);const v=(await p.saved()).save[id];p.ok(id+' finishes by numbers in the suggested colours, 95% of taps under '+ms.toFixed(1)+' ms',v.done&&v.f.length===a.regs.length&&v.f.every(([i,c])=>c===a.pal[a.regs[i][0]].toLowerCase())&&await p.isVisible('#end'));if(id==='flower')await p.shot('l1');await p.end()})()
