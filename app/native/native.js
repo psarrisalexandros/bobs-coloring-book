@@ -1,5 +1,6 @@
 /* Bob's Coloring Book: the native layer of the store build. Loaded before the app, and only inside the phone app. It gives the app
      window.BobSave   a copy of all colours in a file on the phone (the app works without internet, and browser storage may be cleared by the phone)
+     window.BobPhoto  a finished picture into the phone's photos, or to someone through the phone's share menu
      window.BobStore  real purchases, and a full-screen ad between pictures
    and connects Android's back button and the colour of the status bar. */
 (function () {
@@ -30,6 +31,27 @@
           if (!best) return null;
           turn = 1 - best.i;                      /* never write over the newest good copy */
           return best.text;
+        });
+      }
+    };
+  }
+
+  /* ---------------- save or send a picture ----------------
+     save: into the phone's photos. send: the phone's own share menu. */
+  var Photos = plug('Photos'), Share = plug('Share');
+  if (FS && Share) {
+    var send = function (url, file, title) {
+      return FS.writeFile({ path: file, directory: 'CACHE', data: url.split(',')[1] }).then(function (r) {
+        return Share.share({ title: title, dialogTitle: title, files: [r.uri] });
+      }).then(function () { return 'sent'; });
+    };
+    window.BobPhoto = {
+      send: send,
+      save: function (url, file, title) {
+        if (!Photos) return send(url, file, title);
+        return Photos.save({ data: url.split(',')[1], name: file }).then(function () { return true; }, function (e) {
+          if (e && e.message === 'old') return send(url, file, title);      /* before Android 10 */
+          throw e;
         });
       }
     };

@@ -106,6 +106,59 @@
           }
         }
       }
+    },
+    "NSPhotoLibraryAddUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To save your finished pictures in your photos. The app cannot see your other photos."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Για να αποθηκεύει τις έτοιμες ζωγραφιές σου στις φωτογραφίες σου. Η εφαρμογή δεν βλέπει τις άλλες φωτογραφίες σου."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um deine fertigen Bilder in deinen Fotos zu sichern. Die App sieht deine anderen Fotos nicht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour enregistrer tes images terminées dans tes photos. L'application ne voit pas tes autres photos."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para guardar tus dibujos terminados en tus fotos. La aplicación no ve tus otras fotos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per salvare i tuoi disegni finiti nelle tue foto. L'app non vede le altre tue foto."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para guardar os teus desenhos terminados nas tuas fotos. A aplicação não vê as tuas outras fotos."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Om je voltooide tekeningen bij je foto's te bewaren. De app ziet je andere foto's niet."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
