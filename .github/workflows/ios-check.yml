@@ -1,7 +1,10 @@
 # Compiles the iPhone app for the simulator, unsigned. It proves the project builds; it uploads nothing.
 name: iOS build check
 on:
-  workflow_dispatch: # by hand only: Mac minutes are few in a private repository
+  push:
+    branches: [main]
+    paths: ['app/**', 'web/source/**', 'docs/privacy.html', '.github/workflows/ios-check.yml']
+  workflow_dispatch:
 jobs:
   build:
     runs-on: macos-26
