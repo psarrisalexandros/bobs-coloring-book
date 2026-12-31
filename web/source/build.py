@@ -1,4 +1,4 @@
-"""Joins app.html, texts.py, names.txt and images.json into ../index.html. Run from this folder: python3 images.py && python3 build.py"""
+"""Joins app.html, sound.js, texts.py, names.txt and images.json into ../index.html. Run from this folder: python3 images.py && python3 build.py"""
 import json
 from texts import LANGS,OWN,table
 h=open('app.html').read(); art=json.load(open('images.json'))
@@ -8,6 +8,7 @@ for a in art:
 J=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
 for k,v in(('/*ART*/',J(art)),('/*TXT*/',J({'langs':LANGS,'own':OWN,'t':table()}))): assert h.count(k)==1,k; h=h.replace(k,v)
 import sys
+assert h.count('/*SOUND*/')==1; h=h.replace('/*SOUND*/',open('sound.js').read())
 assert h.count('/*FONTS*/')==1; h=h.replace('/*FONTS*/',open('fonts.css').read())
 out='../index.html'
 if 'store' in sys.argv: assert h.count('const TRIAL=true')==1; h=h.replace('const TRIAL=true','const TRIAL=false'); out='../store.html'

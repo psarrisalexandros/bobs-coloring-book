@@ -101,6 +101,12 @@ keep|No, keep them|Όχι, κράτησέ τα|Nein, behalten|Non, les garder|No
 erase|Yes, clear them|Ναι, σβήσε τα|Ja, löschen|Oui, effacer|Sí, borrarlos|Sì, cancella|Sim, apagar|Ja, wissen
 wrong|This one is {n}.|Εδώ πάει το {n}.|Hier passt die {n}.|Ici, c’est le {n}.|Aquí va el {n}.|Qui va il {n}.|Aqui é o {n}.|Hier hoort {n}.
 use|Use it|Διάλεξέ το|Auswählen|Choisir|Elegirlo|Sceglilo|Escolher|Kiezen
+mus|Music|Μουσική|Musik|Musique|Música|Musica|Música|Muziek
+m0|No music|Χωρίς μουσική|Keine Musik|Sans musique|Sin música|Senza musica|Sem música|Geen muziek
+m1|Morning in the garden|Πρωινό στον κήπο|Morgen im Garten|Matin au jardin|Mañana en el jardín|Mattina in giardino|Manhã no jardim|Ochtend in de tuin
+m2|Calm sea|Ήρεμη θάλασσα|Ruhiges Meer|Mer calme|Mar en calma|Mare calmo|Mar calmo|Kalme zee
+m3|Evening piano|Βραδινό πιάνο|Klavier am Abend|Piano du soir|Piano al anochecer|Pianoforte di sera|Piano ao anoitecer|Piano in de avond
+tick|Sound when you color|Ήχος όταν χρωματίζεις|Ton beim Ausmalen|Son quand tu colories|Sonido al colorear|Suono quando colori|Som ao pintar|Geluid bij het kleuren
 back|Back|Πίσω|Zurück|Retour|Atrás|Indietro|Voltar|Terug
 zin|Zoom in|Μεγέθυνση|Vergrößern|Agrandir|Acercar|Ingrandisci|Ampliar|Inzoomen
 zout|Zoom out|Σμίκρυνση|Verkleinern|Réduire|Alejar|Riduci|Reduzir|Uitzoomen
