@@ -7,9 +7,13 @@ on:
   workflow_dispatch:
 jobs:
   build:
-    runs-on: macos-26
-    timeout-minutes: 30
+    runs-on: macos-15-intel # the arm64 Macs are often full and the build gets cancelled; this one is slower but free
+    timeout-minutes: 60
     steps:
+      - name: Use Xcode 26, as the TestFlight build does
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
