@@ -1,0 +1,34 @@
+[
+ {
+  "language": "en-US",
+  "text": "Fixed: sometimes, after “Keep coloring”, a picture no longer answered to touch, so you could not color, erase or zoom."
+ },
+ {
+  "language": "el-GR",
+  "text": "Διορθώθηκε: μερικές φορές, μετά το «Συνέχισε», η ζωγραφιά δεν ανταποκρινόταν στο άγγιγμα και δεν μπορούσες να χρωματίσεις, να σβήσεις ή να κάνεις ζουμ."
+ },
+ {
+  "language": "de-DE",
+  "text": "Behoben: Manchmal reagierte ein Bild nach „Weitermalen“ nicht mehr auf Berührung, sodass Ausmalen, Radieren und Zoomen nicht gingen."
+ },
+ {
+  "language": "fr-FR",
+  "text": "Corrigé : parfois, après « Continuer », un dessin ne réagissait plus au toucher et on ne pouvait plus colorier, effacer ni zoomer."
+ },
+ {
+  "language": "es-ES",
+  "text": "Corregido: a veces, después de «Seguir coloreando», un dibujo dejaba de responder al tacto y no se podía colorear, borrar ni ampliar."
+ },
+ {
+  "language": "it-IT",
+  "text": "Corretto: a volte, dopo «Continua», un disegno non rispondeva più al tocco e non si poteva colorare, cancellare o ingrandire."
+ },
+ {
+  "language": "pt-PT",
+  "text": "Corrigido: por vezes, depois de «Continuar», um desenho deixava de responder ao toque e não se podia pintar, apagar ou ampliar."
+ },
+ {
+  "language": "nl-NL",
+  "text": "Opgelost: soms reageerde een tekening na 'Verder kleuren' niet meer op aanraking en kon je niet kleuren, gummen of zoomen."
+ }
+]

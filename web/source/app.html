@@ -149,11 +149,11 @@ const keepsakes=o=>{if(Array.isArray(o?.album))album=o.album.map(e=>{const a=BY[
    buy(id) -> Promise<true | false | 'pending'>, restore() -> Promise<[ids]>, listen(f): f([ids], {id: price}) whenever the store answers,
    ad() -> Promise<true if an ad was shown>, warm(): get the first ad ready, asks(): must ad privacy choices be offered, consent(): show them. ids: noads, pack1 ... pack5.
    What was bought is remembered on the phone and is only ever added to, so everything bought keeps working without internet. */
-const TRIAL=true,SKEY='bobcolor.shop',PACKS=Math.max(0,...ART.map(a=>a.pack||0)),GOODS=['noads',...[...Array(PACKS).keys()].map(i=>'pack'+(i+1))],EVERY=5,bridge=TRIAL?null:window.BobStore;
-let own=[],since=[],price={},busy=false,touched=false;
-const shopIn=o=>{if(Array.isArray(o?.own))own=GOODS.filter(g=>o.own.includes(g));if(Array.isArray(o?.since))since=[...new Set(o.since)].filter(i=>BY[i]).slice(0,EVERY)};
+const TRIAL=true,SKEY='bobcolor.shop',PACKS=Math.max(0,...ART.map(a=>a.pack||0)),GOODS=['noads',...[...Array(PACKS).keys()].map(i=>'pack'+(i+1))],EVERY=8*60,bridge=TRIAL?null:window.BobStore;
+let own=[],spent=0,price={},busy=false,beat=0,warmed=0;
+const shopIn=o=>{if(Array.isArray(o?.own))own=GOODS.filter(g=>o.own.includes(g));if(o?.spent>0)spent=Math.min(o.spent,EVERY)};
 try{shopIn(JSON.parse(localStorage.getItem(SKEY)))}catch{}
-const shopOut=()=>{try{localStorage.setItem(SKEY,JSON.stringify({own,since}))}catch{}store()};
+const shopPut=()=>{try{localStorage.setItem(SKEY,JSON.stringify({own,spent}))}catch{}},shopOut=()=>{shopPut();store()};
 const owns=p=>!p||own.includes('pack'+p),next=()=>{for(let i=1;i<=PACKS;i++)if(!owns(i))return i;return 0},cost=g=>price[g]||(TRIAL?'1 €':''),tag=(t,g)=>cost(g)?say(t,{p:cost(g)}):T.buy;
 /* a picture that already has colours on it is never locked away from the person who coloured it */
 const mine=a=>owns(a.pack)||!!save[a.id]?.f.length||album.some(w=>w.id===a.id);
@@ -161,7 +161,7 @@ const avail=()=>{const k=next();return ART.filter(a=>a.theme==='gift'?gifts.incl
 const pref=o=>{if(!o)return;if(LANGS.includes(o.lang))set.lang=o.lang;set.lock=!!o.lock;if(Array.isArray(o.strip)&&o.strip.length===14&&o.strip.every(c=>HEX.test(c)))set.strip=o.strip;if(HEX.test(o.col))set.col=o.col;set.fr=o.fr!==false;set.mus=[0,1,2,3].includes(o.mus)?o.mus:1;set.tick=o.tick!==false};
 let stamp0=0;try{const n=JSON.parse(localStorage.getItem(KEY));if(n){load(n.save);pref(n.set);keepsakes(n);stamp0=n.t||1}else load(JSON.parse(localStorage.getItem(OLD)))}catch{}
 /* saved after every touch. In the app a copy also goes to a file of its own (window.BobSave: put(text), get() -> Promise<text>), because phones may clear browser storage */
-let ft=0,stamp=0;const state=()=>JSON.stringify({save,set,album,gifts,shop:{own,since},t:stamp});
+let ft=0,stamp=0;const state=()=>JSON.stringify({save,set,album,gifts,shop:{own,spent},t:stamp});
 const flush=()=>{if(ft){clearTimeout(ft);ft=0;window.BobSave.put(state())}};
 const store=()=>{stamp=Date.now();try{localStorage.setItem(KEY,state())}catch{}if(window.BobSave&&!ft)ft=setTimeout(flush,1200)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
@@ -187,7 +187,7 @@ function paint(c,a,filled,o){ /* o: k scale, x,y offset in device px */
   if(o.nums){c.textAlign='center';c.textBaseline='middle';a.regs.forEach((r,i)=>{if(filled.has(i)||!vis(r))return;const n=String(r.c+1),z=Math.min(r.r*(n.length>1?1.05:1.3),26*o.d/o.k);if(z*o.k<7*o.d)return;c.font=`800 ${z}px Nunito,system-ui,sans-serif`;c.fillStyle='#1b2233';c.fillText(n,r.x,r.y+z*.06)})}
   c.restore();c.setTransform(1,0,0,1,0,0)}
 /* gallery */
-function home(to){cur=null;touched=false;playing=0;$('play').hidden=$('album').hidden=true;$('home').hidden=false;
+function home(to){cur=null;playing=0;$('play').hidden=$('album').hidden=true;$('home').hidden=false;
   $('themes').innerHTML=['all',...new Set(avail().map(a=>a.theme))].map(t=>`<button data-k="${t}" aria-pressed="${t===theme}">${T[t]}</button>`).join('');
   const inT=avail().filter(a=>theme==='all'||a.theme===theme),has=n=>!n||inT.some(a=>a.level===n);if(!has(level))level=0;
   $('levels').innerHTML=[0,1,2,3].map(n=>has(n)?`<button data-n="${n}" aria-pressed="${n===level}">${T['lv'+n]}</button>`:'').join('');
@@ -207,7 +207,7 @@ function shop(id){const k=next(),c=$('sc'),total=ART.filter(a=>a.theme!=='gift')
   const good=(g,h,p,b)=>`<div class="good"><h3>${h}</h3>${own.includes(g)?`<p class="own">${T.bought}</p>`:`<p>${p}</p><button class="btn main" data-buy="${g}">${b}</button>`}</div>`;
   const A=good('noads',T.noads,T.once,tag(T.buya,'noads')),P=k?good('pack'+k,say(T.pack,{n:k}),say(T.next,{n:ART.filter(a=>a.pack===k).length})+'. '+T.once,tag(T.buyp,'pack'+k)):`<div class="good"><h3>${T.allin}</h3></div>`;
   $('goods').innerHTML=c.hidden?A+P:P+A;$('trial').hidden=!TRIAL;$('topriv').hidden=TRIAL;$('adpriv').hidden=TRIAL||own.includes('noads')||!bridge?.asks?.();$('restore').textContent=T.restore;if(!$('shop').open)$('shop').showModal();$('shop').scrollTop=0}
-const add=L=>{const n=GOODS.filter(g=>own.includes(g)||L?.includes(g));if(n.length===own.length)return false;own=n;if(own.includes('noads'))since=[];shopOut();return true};
+const add=L=>{const n=GOODS.filter(g=>own.includes(g)||L?.includes(g));if(n.length===own.length)return false;own=n;if(own.includes('noads'))spent=0;shopOut();return true};
 async function buy(g){if(busy||own.includes(g)||!GOODS.includes(g))return;busy=true;let ok=false;try{ok=TRIAL||await bridge?.buy(g)}catch{}busy=false;
   if(ok!==true&&!own.includes(g)){if(!$('shop').open)shop();$('have').textContent=ok==='pending'?T.pending:navigator.onLine?T.failed:T.nonet;$('shop').scrollTop=0;return}
   add([g]);if(g==='noads'&&$('shop').open)return shop();$('shop').close();if(g!=='noads'&&!cur){theme='all';level=0;home(+g.slice(4))}}
@@ -218,13 +218,15 @@ let knocks=0;$('shop').querySelector('h2').onclick=()=>{if(++knocks>6){$('rev').
 $('rev').onsubmit=async e=>{e.preventDefault();let h='';try{h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('rcode').value.trim().toUpperCase())))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch{}
   $('rcode').value='';if(h!=='bf73373c430cd84203116e7950fb9bf9c0dcd758b99fc972fd2bc256c21f2dae')return;$('rev').hidden=true;knocks=0;add([...GOODS]);shop();home()};
 $('topriv').onclick=()=>{$('pframe').src='privacy.html#'+lang;$('priv').showModal()};$('pshut').onclick=()=>$('priv').close();$('adpriv').onclick=async()=>{try{await bridge.consent()}catch{$('have').textContent=T.later0;$('shop').scrollTop=0}};
-$('tall').onclick=()=>{own=[...GOODS];since=[];shopOut();$('shop').close();home()};$('tnone').onclick=()=>{own=[];since=[];shopOut();$('shop').close();home()};
-/* an ad after every 5 different pictures, only on the way out of a picture: it counts when it was coloured in this visit and is finished or at least half done */
-const tally=()=>{if(cur&&touched&&!own.includes('noads')&&(ending||filled.size>=cur.n/2)&&!since.includes(cur.id)){since.push(cur.id);shopOut()}touched=false};
-async function advert(){if(!TRIAL){let was=false;Sound.rest(true);try{was=await bridge?.ad()}catch{}Sound.rest(false);if(was){since=[];shopOut()}return false} /* no internet, no ad: nobody waits, and it is tried again after the next picture */
-  since=[];shopOut();
+$('tall').onclick=()=>{own=[...GOODS];spent=0;shopOut();$('shop').close();home()};$('tnone').onclick=()=>{own=[];spent=0;shopOut();$('shop').close();home()};
+/* an ad after every 8 minutes of colouring, only on the way out of a picture, never on top of one. The time counts while fingers are busy: a pause adds at most 45 seconds.
+   The phone fetches the ad a little before it is due. The first time, that may bring up Google's question about ads, so it is never asked first in the middle of a picture */
+const warm=()=>{if(bridge&&!own.includes('noads')&&Date.now()-warmed>6e4){warmed=Date.now();bridge.warm?.()}};
+const tally=()=>{const t=Date.now();if(cur&&!own.includes('noads')&&spent<EVERY){spent=Math.min(EVERY,spent+Math.max(0,Math.min(45,(t-beat)/1000)));shopPut();if(warmed&&spent>EVERY-150)warm()}beat=t};
+async function advert(){if(!TRIAL){let was=false;Sound.rest(true);try{was=await bridge?.ad()}catch{}Sound.rest(false);if(was){spent=0;shopOut()}return false} /* no internet, no ad: nobody waits, and it is tried again after the next picture */
+  spent=0;shopOut();
   return new Promise(ok=>{let want=false;$('adgo').onclick=()=>$('ad').close();$('adbuy').onclick=()=>{want=true;$('ad').close()};$('ad').addEventListener('close',()=>ok(want),{once:true});$('ad').showModal()})}
-async function leave(){tally();const want=!own.includes('noads')&&since.length>=EVERY&&await advert();home();if(want)shop();if(since.length>1&&!own.includes('noads'))bridge?.warm?.()}
+async function leave(){const want=!own.includes('noads')&&spent>=EVERY&&await advert();home();if(want)shop();if(spent>0){warmed=0;warm()}}
 /* music and sounds (sound.js). Phones allow sound only after the first touch */
 const hear=()=>{Sound.music(set.mus);for(const b of[$('snd'),$('tosnd')])b.classList.toggle('mute',!set.mus&&!set.tick)};
 addEventListener('pointerup',()=>{if(set.mus||set.tick)Sound.on()},true);addEventListener('keydown',()=>{if(set.mus||set.tick)Sound.on()},true);
@@ -307,7 +309,7 @@ function surprise(){const n=new Set(works().filter(w=>w.f.length>=BY[w.id].n/2).
 $('open').onclick=()=>{hang($('gc'),BY[present],[],1);$('gift').showModal()};
 $('glater').onclick=()=>{$('gift').close();present=null;palette()};$('gnow').onclick=()=>{const id=present;$('gift').close();open(id)};
 let ended=0;function finish(){lift();ending=true;ended=Date.now();rub=false;const v=got(cur);v.done=true;v.at=Date.now();if(!Number.isInteger(v.fr)){const L=works().filter(w=>w.id!==cur.id)[0];v.fr=L?(frameOf(L.fr,L.id)+1)%FR:0}praise();surprise();store();hush();if(set.tick)Sound.done();const a=cur;palette();setTimeout(()=>{if(cur===a&&ending&&!playing&&complete()){noLines=.01;draw()}},500);draw()}
-function open(id){tally();lift();eye?.disconnect();cur=BY[id];if(!cur)return home();const v=got(cur);pal=mood(cur,v.idea||0);filled=new Map(v.f);past=[];rub=false;present=null;if(v.done)praise();anims.clear();ending=v.done&&filled.size>0;noLines=ending&&complete()?1:0;playing=0;tween=null;bw=0;hush();
+function open(id){beat=Date.now();lift();eye?.disconnect();cur=BY[id];if(!cur)return home();const v=got(cur);pal=mood(cur,v.idea||0);filled=new Map(v.f);past=[];rub=false;present=null;if(v.done)praise();anims.clear();ending=v.done&&filled.size>0;noLines=ending&&complete()?1:0;playing=0;tween=null;bw=0;hush();
   $('home').hidden=true;$('play').hidden=false;$('top').setAttribute('aria-label',name(cur));sel=first();palette();$('pal').scrollLeft=0;size()}
 let tt=0;function hush(){$('toast').hidden=true;clearTimeout(tt)}
 function note(t,c){$('toast').innerHTML=t;$('toast').dataset.c=c??'';$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(hush,4000)}
@@ -323,7 +325,7 @@ function tap(px,py){if(playing||ending)return;const at=(dx,dy)=>hit((px+dx-view.
   if(k<0){const i=at(0,0);if(i>=0&&!filled.has(i))note(say(T.wrong,{n:cur.regs[i].c+1})+` <u>${T.use}</u>`,cur.regs[i].c);return}
   put(k,pal[sel],X,Y)}
 /* colour one area, or clear it when col is null */
-function put(k,col,x,y,undo){touched=true;const r=cur.regs[k],was=filled.get(k);if(!undo){past.push([k,was]);if(past.length>300)past.shift()}
+function put(k,col,x,y,undo){const r=cur.regs[k],was=filled.get(k);if(!undo){past.push([k,was]);if(past.length>300)past.shift()}
   hush();if(set.tick&&!undo)col?Sound.touch(1-y/cur.h,x/cur.w):Sound.clear();filled.delete(k);if(col)filled.set(k,col);keep();
   if(!calm.matches&&col)anims.set(k,{x,y,r:0,col,under:was,R:Math.hypot(Math.max(x-r.x0,r.x1-x),Math.max(y-r.y0,r.y1-y))});else anims.delete(k);
   if(set.lock&&!undo&&col){if(complete())return finish();if(!left(sel)){let c=sel;do c=(c+1)%pal.length;while(!left(c));return show(c)}}
@@ -332,7 +334,7 @@ $('undo').onclick=()=>{const u=past.pop();if(!u)return;const r=cur.regs[u[0]];if
 $('rub').onclick=()=>{rub=!rub;palette();rub?note(T.rubon):hush();draw()};
 $('lock').onclick=()=>{set.lock=!set.lock;rub=false;store();if(set.lock&&complete())return finish();sel=first();palette();$('pal').scrollLeft=0;note(set.lock?T.lockon:T.lockoff);draw()};
 $('fin').onclick=()=>{if(filled.size){moveTo(fitView());finish()}};
-$('cont').onclick=()=>{lift();ending=false;playing=0;noLines=0;filled=new Map(got(cur).f);got(cur).done=false;if(complete())set.lock=false;store();sel=first();palette();draw()};
+$('cont').onclick=()=>{lift();beat=Date.now();ending=false;playing=0;noLines=0;filled=new Map(got(cur).f);got(cur).done=false;if(complete())set.lock=false;store();sel=first();palette();draw()};
 const sheet=()=>{const b=h=>`<button data-h="${h.toLowerCase()}" style="background:${h}" aria-label="${T.col} ${h}" aria-pressed="${h.toLowerCase()===set.col}"></button>`;$('sw1').innerHTML=HUES.flat().map(b).join('');$('sw2').innerHTML=pal.map(b).join('');$('sheet').showModal();$('sheet').scrollTop=0};
 $('sheet').onclick=e=>{const b=e.target.closest('[data-h]');if(b)pick(b.dataset.h);if(b||e.target===$('sheet')||e.target.closest('#shut'))$('sheet').close()};
 /* colour ideas for the open picture */
@@ -359,7 +361,7 @@ cv.onpointerdown=e=>{if(e.isPrimary)lift();try{cv.setPointerCapture(e.pointerId)
 cv.onpointermove=e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,pos(e));const p=[...pts.values()],q=start.p;
   if(p.length===1){const dx=p[0].x-q[0].x,dy=p[0].y-q[0].y;if(!moved&&Math.hypot(dx,dy)<10)return;moved=true;view=clamp({s:start.v.s,x:start.v.x+dx,y:start.v.y+dy})}
   else{const D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)||1,mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2,ox=(q[0].x+q[1].x)/2,oy=(q[0].y+q[1].y)/2;const f=fitView().s,s=Math.max(f,Math.min(f*9,start.v.s*D(p[0],p[1])/D(q[0],q[1])));view=clamp({s,x:mx-(ox-start.v.x)*s/start.v.s,y:my-(oy-start.v.y)*s/start.v.s})}draw()};
-cv.onpointerup=e=>{const p=pts.get(e.pointerId);pts.delete(e.pointerId);if(pts.size)begin();else if(p&&!moved)tap(p.x,p.y)};
+cv.onpointerup=e=>{if(!ending)tally();const p=pts.get(e.pointerId);pts.delete(e.pointerId);if(pts.size)begin();else if(p&&!moved)tap(p.x,p.y)};
 cv.onpointercancel=e=>{pts.delete(e.pointerId);if(pts.size)begin()};
 /* the touch list says how many fingers are really down: any more than that are lost ones */
 cv.addEventListener('touchstart',e=>{const n=e.touches.length;if(pts.size<=n)return;const L=[...pts].slice(-n);pts.clear();for(const[k,v]of L)pts.set(k,v);if(n===1)moved=false;begin()},{passive:true});
@@ -367,7 +369,7 @@ cv.addEventListener('contextrestored',()=>draw());for(const t of['blur','pagehid
 cv.onwheel=e=>{e.preventDefault();const p=pos(e);tween=null;view=zoomAt(Math.exp(-e.deltaY*.002),p.x,p.y);draw()};
 addEventListener('keydown',e=>{if((cur||!$('album').hidden)&&e.key==='Escape'&&!document.querySelector('dialog[open]'))cur?leave():home()});
 document.fonts?.ready.then(()=>draw());
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({save,set,album,gifts,shop:{own,since},id:cur?.id}));
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({save,set,album,gifts,shop:{own,spent},id:cur?.id}));
 const boot=d=>{setTimeout(hear);speak(set.lang||d?.set?.lang);if((d?.shop?.own?.length||0)>own.length)shopIn(d.shop);if(d?.save)for(const a of ART){const r=read(a,d.save[a.id]);if(r&&r.f.length>got(a).f.length)save[a.id]=r}if(d?.set)pref(d.set);if((d?.album?.length||0)>album.length||(d?.gifts?.length||0)>gifts.length)keepsakes(d);d?.id?open(d.id):home();
   /* only now, when everything is on screen, because the store may answer at once */
   bridge?.listen?.((L,p)=>{const m=add(L);if(p)price=p;if(!$('home').hidden&&(m||p)){const y=$('home').scrollTop;home();$('home').scrollTop=y}if($('shop').open&&(m||p))shop()});};
@@ -375,7 +377,7 @@ const boot=d=>{setTimeout(hear);speak(set.lang||d?.set?.lang);if((d?.shop?.own?.
 window.BobBack=()=>{const d=[...document.querySelectorAll('dialog[open]')].pop();if(d){if(d.id!=='ad')d.close();return true}if(cur){leave();return true}if(!$('album').hidden){home();return true}return false};
 /* the file wins when it is newer than the browser's copy or that copy is gone */
 const wake=async()=>{let n=null;try{n=JSON.parse(await Promise.race([window.BobSave.get(),new Promise(k=>setTimeout(k,3000,null))]))}catch{}
-  if(n&&(n.t||0)>stamp0){save={};album=[];gifts=[];load(n.save);pref(n.set);keepsakes(n);add(n.shop?.own);if(!since.length&&!own.includes('noads'))shopIn({since:n.shop?.since})}boot()};
+  if(n&&(n.t||0)>stamp0){save={};album=[];gifts=[];load(n.save);pref(n.set);keepsakes(n);add(n.shop?.own);if(!spent&&!own.includes('noads'))shopIn({spent:n.shop?.spent})}boot()};
 hot?.ready?hot.ready(boot):window.BobSave?wake():boot(hot?.data);
 }
 </script></body></html>

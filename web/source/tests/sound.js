@@ -1,5 +1,5 @@
 // music and touch sounds. A copy of every sound the page asks for is kept in window.heard
-(async()=>{const p=await require('./lib').start({viewport:{width:360,height:740}},()=>{window.heard=[];const o=OscillatorNode.prototype.start;OscillatorNode.prototype.start=function(t){if(this.type==='custom')heard.push(this.frequency.value);return o.call(this,t)};window.ACS=[];const A=AudioContext;window.AudioContext=class extends A{constructor(...a){super(...a);ACS.push(this)}}});
+(async()=>{const p=await require('./lib').start({viewport:{width:360,height:740}},()=>{window.heard=[];for(const C of[OscillatorNode,AudioBufferSourceNode]){const o=C.prototype.start;C.prototype.start=function(...a){if(this.hz)heard.push(this.hz);return o.apply(this,a)}}window.ACS=[];const A=AudioContext;window.AudioContext=class extends A{constructor(...a){super(...a);ACS.push(this)}}});
 const run=()=>p.evaluate(()=>ACS.map(a=>a.state).join()),count=()=>p.evaluate(()=>heard.length);
 await p.evaluate(()=>{});p.ok('silent until the first touch',await count()===0);
 await p.tap('h1');await p.waitForTimeout(600);p.ok('music starts with the first touch',await run()==='running'&&await count()>3);
