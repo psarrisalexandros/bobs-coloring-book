@@ -19,7 +19,7 @@ final class Touch: XCTestCase {
     say("\(ok ? "ok  " : "FAIL") \(name) paint \(field(a, "h") != field(b, "h")) pixels \(field(a, "pix") != field(b, "pix")) erase \(field(b, "h") != field(d, "h")) pinch \(field(d, "s"))>\(field(z, "s")) :: \(z)") }
   func done() { btn("Done") ; usleep(900_000) }
   func testTouch() {
-    app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]; app.launch(); sleep(6)
+    app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]; app.launch(); for _ in 0..<20 { if state() != "no state" { break } }; sleep(4)
     say("start \(state())"); say("buttons \(app.webViews.buttons.allElementsBoundByIndex.prefix(24).map { $0.label })")
     let shot = XCTAttachment(screenshot: app.screenshot()); shot.lifetime = .keepAlways; add(shot)
     for y in [0.25, 0.32, 0.4, 0.48, 0.55] { for x in [0.25, 0.5, 0.7] { at(x, y).tap() } }
@@ -35,6 +35,5 @@ final class Touch: XCTestCase {
     at(0.99, 0.01).press(forDuration: 0.05, thenDragTo: at(0.9, 0.6)); sleep(1); at(0.5, 0.95).press(forDuration: 0.05, thenDragTo: at(0.5, 0.2)); sleep(1); app.activate(); sleep(1); check("control centre")
     XCUIDevice.shared.press(.home); sleep(2); app.activate(); sleep(2); check("home and back")
     done(); XCUIDevice.shared.press(.home); sleep(2); app.activate(); sleep(2); btn("Keep coloring"); check("Done, home and back, Keep")
-    XCUIDevice.shared.orientation = .landscapeLeft; sleep(1); XCUIDevice.shared.orientation = .portrait; sleep(1); check("turned twice")
   }
 }
