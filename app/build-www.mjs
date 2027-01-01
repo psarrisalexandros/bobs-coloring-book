@@ -16,3 +16,15 @@ for (const f of ['config.js', 'native.js']) cpSync(join(here, 'native', f), join
 cpSync(join(here, '..', 'docs', 'privacy.html'), join(out, 'privacy.html'));
 cpSync(join(here, 'node_modules', '@capacitor', 'core', 'dist', 'capacitor.js'), join(out, 'capacitor.js'));
 console.log('www built:', html.length, 'characters');
+
+/* The ad plugin 8.1.0 on iPhone learns which screen it stands on only in initialize, yet the consent form has to come before that, so where the
+   law asks for the form it always failed and no ad ever came. The plugin's version 9 (for Capacitor 9) mends it with this same line in load(). */
+const swift = join(here, 'node_modules', '@capacitor-community', 'admob', 'ios', 'Sources', 'AdMobPlugin', 'AdMobPlugin.swift');
+let plugin = readFileSync(swift, 'utf8');
+if (!/func load\(\)/.test(plugin)) {
+  const line = '    private let consentExecutor = ConsentExecutor()\n';
+  if (plugin.split(line).length !== 2) throw new Error('the ad plugin changed: look again at its consent form on iPhone');
+  plugin = plugin.replace(line, line + '\n    override public func load() {\n        self.consentExecutor.plugin = self\n    }\n');
+  writeFileSync(swift, plugin);
+  console.log('ad plugin: consent form on iPhone mended');
+}
