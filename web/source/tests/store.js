@@ -15,7 +15,7 @@ await p.reload();await p.waitForTimeout(500);p.ok('a store that knows nothing ta
 // back button of the phone
 const back=()=>p.evaluate(()=>BobBack());await p.tap('#tobuy');p.ok('back closes a window',await back()&&!await p.isVisible('#shop'));await p.$eval('[data-id=panda]',b=>b.click());await p.waitForTimeout(100);p.ok('back leaves a picture',await back()&&await p.isVisible('#home'));p.ok('back at the start is left to the phone',!await back());
 // ads
-const due=()=>p.evaluate(()=>{const s=JSON.parse(localStorage['bobcolor.shop']);s.since=['cat','dog','fox','lion','owl'];localStorage['bobcolor.shop']=JSON.stringify(s)});
+const due=()=>p.evaluate(()=>{const s=JSON.parse(localStorage['bobcolor.shop']);s.spent=480;localStorage['bobcolor.shop']=JSON.stringify(s)});
 await due();await p.reload();await p.waitForTimeout(400);await p.evaluate(()=>{AD=false});await p.$eval('[data-id=panda]',b=>b.click());await p.waitForTimeout(100);await p.tap('#back');await p.waitForTimeout(100);
-p.ok('no ad to show: the app goes on and tries again later',(await log()).includes('ad')&&await p.isVisible('#home')&&!await p.isVisible('#ad')&&(await shop()).since.length===5&&(await log()).includes('warm'));
-await p.evaluate(()=>{AD=true});await p.$eval('[data-id=panda]',b=>b.click());await p.waitForTimeout(100);await p.tap('#back');await p.waitForTimeout(100);p.ok('ad shown: counting starts again',(await shop()).since.length===0);await p.end()})()
+p.ok('no ad to show: the app goes on and tries again later',(await log()).includes('ad')&&await p.isVisible('#home')&&!await p.isVisible('#ad')&&(await shop()).spent===480&&(await log()).includes('warm'));
+await p.evaluate(()=>{AD=true});await p.$eval('[data-id=panda]',b=>b.click());await p.waitForTimeout(100);await p.tap('#back');await p.waitForTimeout(100);p.ok('ad shown: counting starts again',(await shop()).spent===0);await p.end()})()
