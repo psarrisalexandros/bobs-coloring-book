@@ -8,4 +8,13 @@ a="var ad = function () {";assert h.count(a)==1;h=h.replace(a,a+"ADLOG.push('ad'
 a="started = null; throw e;";assert h.count(a)==1;h=h.replace(a,"ADLOG.push('start failed '+(e&&e.message||e));"+a)
 a="loadedAt = Date.now(); }).catch(function () {})";assert h.count(a)==1;h=h.replace(a,"loadedAt = Date.now(); ADLOG.push('LOADED'); }).catch(function (e) {ADLOG.push('no ad '+(e&&e.message||e))})")
 a="if (showing) showing.seen = true;";assert h.count(a)==1;h=h.replace(a,"ADLOG.push('SHOWN');"+a)
-open(p,'w').write("window.ADLOG=[];window.addEventListener('DOMContentLoaded',function(){try{var k='bobcolor.shop';if(!localStorage[k])localStorage[k]=JSON.stringify({own:[],spent:480})}catch(e){}var D=document.createElement('div');D.style='position:fixed;left:0;top:0;width:100%;font:7px monospace;pointer-events:none;z-index:99;color:#888';document.body.append(D);setInterval(function(){D.textContent='DBG '+ADLOG.join(' ; ')+' ; '+(localStorage['bobcolor.shop']||'')},300)});\n"+h)
+drive="""
+localStorage['bobcolor.shop']=JSON.stringify({own:[],spent:480});
+window.ADLOG={push:function(t){console.log('ADS '+Math.round(performance.now()/1000)+'s '+t)}};
+window.addEventListener('load',function(){var n=0,go=function(){
+  document.querySelectorAll('dialog[open]').forEach(function(d){d.close()});
+  var b=document.querySelector('[data-id='+['cat','dog'][n%2]+']');n++;ADLOG.push('round '+n+' '+!!b+' '+localStorage['bobcolor.shop']);if(b)b.click();
+  setTimeout(function(){document.querySelector('#back').click()},1500)};
+  setTimeout(go,8000);setInterval(go,35000)});
+"""
+open(p,'w').write(drive+h)
