@@ -361,6 +361,8 @@ cv.onpointermove=e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,pos(e))
   else{const D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)||1,mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2,ox=(q[0].x+q[1].x)/2,oy=(q[0].y+q[1].y)/2;const f=fitView().s,s=Math.max(f,Math.min(f*9,start.v.s*D(p[0],p[1])/D(q[0],q[1])));view=clamp({s,x:mx-(ox-start.v.x)*s/start.v.s,y:my-(oy-start.v.y)*s/start.v.s})}draw()};
 cv.onpointerup=e=>{const p=pts.get(e.pointerId);pts.delete(e.pointerId);if(pts.size)begin();else if(p&&!moved)tap(p.x,p.y)};
 cv.onpointercancel=e=>{pts.delete(e.pointerId);if(pts.size)begin()};
+/* the touch list says how many fingers are really down: any more than that are lost ones */
+cv.addEventListener('touchstart',e=>{const n=e.touches.length;if(pts.size<=n)return;const L=[...pts].slice(-n);pts.clear();for(const[k,v]of L)pts.set(k,v);if(n===1)moved=false;begin()},{passive:true});
 cv.addEventListener('contextrestored',()=>draw());for(const t of['blur','pagehide'])addEventListener(t,lift);document.addEventListener('visibilitychange',lift);
 cv.onwheel=e=>{e.preventDefault();const p=pos(e);tween=null;view=zoomAt(Math.exp(-e.deltaY*.002),p.x,p.y);draw()};
 addEventListener('keydown',e=>{if((cur||!$('album').hidden)&&e.key==='Escape'&&!document.querySelector('dialog[open]'))cur?leave():home()});
