@@ -7,7 +7,7 @@ concurrency: { group: touch, cancel-in-progress: true }
 jobs:
   touch:
     strategy: { fail-fast: false, matrix: { app: [us, eea] } }
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 50
     steps:
       - run: |
