@@ -9,7 +9,7 @@ def adb(*a):
     except subprocess.TimeoutExpired: return ''
 adb('install','-r',sys.argv[1]); adb('logcat','-c'); adb('logcat','-G','8M')
 adb('shell','monkey','-p','com.bobscoloringbook.app','-c','android.intent.category.LAUNCHER','1')
-end=time.time()+230; seen=''; n=0
+end=time.time()+300; seen=''; n=0
 while time.time()<end:
     adb('shell','uiautomator','dump','/sdcard/u.xml'); x=adb('shell','cat','/sdcard/u.xml')
     L=[(t or d,b) for t,d,b in re.findall(r'text="([^"]*)"[^>]*?content-desc="([^"]*)"[^>]*?bounds="([^"]*)"',x)]
@@ -17,10 +17,12 @@ while time.time()<end:
     if now!=seen: print('TOUCH| screen',now,flush=True); seen=now
     for t,b in L:
         if t in('Consent','Close','Close ad','Close Ad','Wait') or t.startswith('Interstitial close'):
-            x1,y1,x2,y2=map(int,re.findall(r'\d+',b)); n+=1
-            if n in(1,2,8): shot('before%d'%n)
+            x1,y1,x2,y2=map(int,re.findall(r'\d+',b))
+            if x2-x1<20 or y2-y1<20: continue
+            n+=1
+            if n<7: shot('before%d'%n)
             adb('shell','input','tap',str((x1+x2)//2),str((y1+y2)//2)); print('TOUCH| pressed',t,b,flush=True)
-            if n in(1,8): time.sleep(1); shot('after%d'%n)
+            if n<3: time.sleep(1); shot('after%d'%n)
             break
     time.sleep(3)
 shot('end')
