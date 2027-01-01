@@ -3,6 +3,7 @@ name: iOS touch test
 on:
   push:
     branches: [ios-touch-test]
+concurrency: { group: touch, cancel-in-progress: true }
 jobs:
   touch:
     runs-on: macos-15
@@ -35,5 +36,7 @@ jobs:
           gem list -i xcodeproj > /dev/null || sudo gem install xcodeproj
           ruby project.rb
           xcodebuild test -project T.xcodeproj -scheme T -destination "id=$U" -resultBundlePath out.xcresult > test.log 2>&1 || true
-          grep "TOUCH|" test.log | while read -r l; do echo "::notice::${l#*TOUCH| }"; done
+          python3 -c "
+          L=[l.split('TOUCH| ')[1].strip() for l in open('test.log',errors='replace') if 'TOUCH| ' in l]
+          for i in range(0,len(L),3): print('::notice::'+'%0A'.join(x.replace('%','%25')[:1000] for x in L[i:i+3]))"
           grep -c "TOUCH|" test.log || { grep -E "error|failed" test.log | head -20; tail -40 test.log; exit 1; }

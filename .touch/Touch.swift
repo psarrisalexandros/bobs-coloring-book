@@ -27,7 +27,7 @@ final class Touch: XCTestCase {
     done(); say("after Done \(state())"); btn("Keep coloring"); check("Done, Keep coloring")
     at(0.5, 0.45).tap(); btn("Done"); btn("Keep coloring"); check("quick Done, quick Keep")
     done(); app.webViews.firstMatch.pinch(withScale: 2, velocity: 2); btn("Keep coloring"); check("pinch on the finished picture")
-    done(); btn("Watch again"); usleep(200_000); btn("Keep coloring"); check("replay, Keep during it")
+    done(); btn("Watch it again"); usleep(200_000); btn("Keep coloring"); check("replay, Keep during it")
     done(); btn("Save or send"); sleep(1); btn("Close"); btn("Keep coloring"); check("save window, Keep")
     done(); at(0.5, 0.4).press(forDuration: 1.3); btn("Keep coloring"); check("long press on the finished picture")
     at(0.5, 0.4).press(forDuration: 1.3); at(0.4, 0.5).doubleTap(); check("long press and double tap while colouring")
