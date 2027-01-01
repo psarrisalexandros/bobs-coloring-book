@@ -117,7 +117,7 @@
   var news = function () { if (tell && store) tell(owned(), prices()); };
   var answer = function (k, v) { var f = pending[k]; delete pending[k]; if (f) f(v); };
   var startStore = function () {
-    var C = window.CdvPurchase; if (!C || store) return;
+    var C = window.CdvPurchase;
     store = C.store;
     var platform = PLATFORM === 'ios' ? C.Platform.APPLE_APPSTORE : C.Platform.GOOGLE_PLAY;
     store.register(KEYS.map(function (k) { return { id: PROD[k], platform: platform, type: C.ProductType.NON_CONSUMABLE }; }));
@@ -134,8 +134,6 @@
     /* opened without internet: ask the store again when the connection is back */
     window.addEventListener('online', function () { if (!Object.keys(prices()).length) store.update().then(news, function () {}); });
   };
-  if (window.CdvPurchase) startStore(); else document.addEventListener('deviceready', startStore, false);
-
   window.BobStore = {
     warm: warm, ad: ad,
     /* whether this person must be able to change their answer about ads later */
@@ -156,6 +154,13 @@
       return store.restorePurchases().then(function (err) { if (err) throw err; return owned(); });
     }
   };
+
+  /* The phone first puts an empty CdvPurchase here and fills it a moment after this file has run, so wait for the whole of it. Trouble in the shop must never stop the rest. */
+  (function look(left) {
+    var C = window.CdvPurchase;
+    if (C && C.Platform && C.ProductType && C.store) { try { startStore(); } catch (e) { console.error('shop: ' + (e && e.message)); } }
+    else if (left) setTimeout(look, 100, left - 1);
+  })(600);
 
   /* ---------------- back button and status bar ---------------- */
   var App = plug('App'), Bars = plug('SystemBars');
