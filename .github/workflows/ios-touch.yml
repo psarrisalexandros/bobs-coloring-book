@@ -1,0 +1,39 @@
+# Real touches on the iPhone simulator, on the app itself. Runs only on its own branch; uploads nothing.
+name: iOS touch test
+on:
+  push:
+    branches: [ios-touch-test]
+jobs:
+  touch:
+    runs-on: macos-15
+    timeout-minutes: 50
+    steps:
+      - run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - working-directory: app
+        run: |
+          npm ci && npm run sync
+          python3 ../.touch/patch.py ios/App/App/public/index.html
+      - name: Build and install
+        run: |
+          U=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices'];L=[(k,x) for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')]
+          print(L[-1][1]['udid']);print(L[-1],file=sys.stderr)")
+          echo "U=$U" >> $GITHUB_ENV
+          xcrun simctl boot $U
+          xcodebuild -project app/ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination "id=$U" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { tail -40 build.log; exit 1; }
+          xcrun simctl bootstatus $U -b > /dev/null
+          xcrun simctl install $U dd/Build/Products/Debug-iphonesimulator/App.app
+      - name: Touch
+        working-directory: .touch
+        run: |
+          gem list -i xcodeproj > /dev/null || sudo gem install xcodeproj
+          ruby project.rb
+          xcodebuild test -project T.xcodeproj -scheme T -destination "id=$U" -resultBundlePath out.xcresult > test.log 2>&1 || true
+          grep "TOUCH|" test.log | while read -r l; do echo "::notice::${l#*TOUCH| }"; done
+          grep -c "TOUCH|" test.log || { grep -E "error|failed" test.log | head -20; tail -40 test.log; exit 1; }
