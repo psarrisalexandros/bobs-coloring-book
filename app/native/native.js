@@ -61,9 +61,11 @@
      Nobody ever waits for an ad: it is shown only if it is already here, otherwise the app simply goes on. */
   var AdMob = plug('AdMob'), UNIT = CFG.ads[PLATFORM], TESTING = !!CFG.ads.testing;
   var started = null, loadedAt = 0, loading = false, showing = null, asks = false;
+  /* an answer that never comes must not stop the ads for good: after this long it counts as a no, and the next time asks again */
+  var within = function (ms, job) { return Promise.race([job, wait(ms).then(function () { throw new Error('no answer'); })]); };
   var consent = function () {
     /* Google's certified form where the law asks for it, then on iPhone Apple's own question */
-    return AdMob.requestConsentInfo().then(function (info) {
+    return within(20000, AdMob.requestConsentInfo()).then(function (info) {
       if (info.isConsentFormAvailable && info.status === 'REQUIRED') return AdMob.showConsentForm();
       return info;
     }).then(function (info) {
@@ -84,7 +86,7 @@
   var warm = function () {
     if (!AdMob || !UNIT || loading || fresh() || !navigator.onLine) return;
     loading = true; loadedAt = 0;
-    start().then(function () { return AdMob.prepareInterstitial({ adId: UNIT, isTesting: TESTING }); })
+    start().then(function () { return within(30000, AdMob.prepareInterstitial({ adId: UNIT, isTesting: TESTING })); })
       .then(function () { loadedAt = Date.now(); }).catch(function () {}).then(function () { loading = false; });
   };
   var over = function (was) { var f = showing; showing = null; if (f) f(was); };
