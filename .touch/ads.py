@@ -1,8 +1,8 @@
 import sys
 d=sys.argv[1];geo=sys.argv[2]
 p=d+'/native.js';h=open(p).read()
-a="return AdMob.requestConsentInfo()";assert h.count(a)==1
-h=h.replace(a,"return AdMob.requestConsentInfo("+("{debugGeography:1}" if geo=='eea' else '')+").then(function(i){ADLOG.push('info '+JSON.stringify(i));return i})")
+a="AdMob.requestConsentInfo()";assert h.count(a)==1
+h=h.replace(a,"AdMob.requestConsentInfo("+("{debugGeography:1}" if geo=='eea' else '')+").then(function(i){ADLOG.push('info '+JSON.stringify(i));return i})")
 a="var warm = function () {";assert h.count(a)==1;h=h.replace(a,a+"ADLOG.push('warm plug:'+!!AdMob+' line:'+navigator.onLine+' busy:'+loading);")
 a="var ad = function () {";assert h.count(a)==1;h=h.replace(a,a+"ADLOG.push('ad');")
 a="started = null; throw e;";assert h.count(a)==1;h=h.replace(a,"ADLOG.push('start failed '+(e&&e.message||e));"+a)

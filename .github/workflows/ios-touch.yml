@@ -18,6 +18,8 @@ jobs:
       - working-directory: app
         run: |
           npm ci && npm run sync
+          perl -0pi -e 's/reject\("Request consent info failed"\)/reject("consent info: \\(error!)")/' $(find node_modules/@capacitor-community/admob/ios -name ConsentExecutor.swift)
+          grep -rn "consent info: " node_modules/@capacitor-community/admob/ios
       - name: Build and install
         run: |
           U=$(xcrun simctl list devices available -j | python3 -c "
