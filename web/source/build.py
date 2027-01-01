@@ -10,6 +10,16 @@ for k,v in(('/*ART*/',J(art)),('/*TXT*/',J({'langs':LANGS,'own':OWN,'t':table()}
 import sys
 assert h.count('/*SOUND*/')==1; h=h.replace('/*SOUND*/',open('sound.js').read())
 assert h.count('/*FONTS*/')==1; h=h.replace('/*FONTS*/',open('fonts.css').read())
+# light-dark() is unknown to iPhones before iOS 17.5 and to Android browser engines before 123, where the page would lose its colours: write each pair as two plain ones
+import re
+pairs=[]
+def plain(m):
+    if m.groups() not in pairs: pairs.append(m.groups())
+    return 'var(--d%d)'%pairs.index(m.groups())
+head,css,tail=re.match(r'(.*?<style>)(.*?)(</style>.*)',h,re.S).groups()
+css=re.sub(r'light-dark\((#\w+|[\w-]+\([^()]*\)|\w+),(#\w+|[\w-]+\([^()]*\)|\w+)\)',plain,css); h=head+css+tail; assert pairs and 'light-dark(' not in h
+L,D=(''.join('--d%d:%s;'%(i,p[k]) for i,p in enumerate(pairs)) for k in(0,1))
+h=h.replace('<style>','<style>\n:root{%s}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){%s}}:root[data-theme=dark]{%s}'%(L,D,D),1)
 out='../index.html'
 if 'store' in sys.argv: assert h.count('const TRIAL=true')==1; h=h.replace('const TRIAL=true','const TRIAL=false'); out='../store.html'
 open(out,'w').write(h); print(len(art),'pictures',len(h.encode())//1024,'KB')
