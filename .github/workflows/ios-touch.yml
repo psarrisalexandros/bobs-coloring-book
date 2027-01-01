@@ -6,7 +6,8 @@ on:
 concurrency: { group: touch, cancel-in-progress: true }
 jobs:
   touch:
-    runs-on: macos-15-intel
+    strategy: { fail-fast: false, matrix: { app: [old, new] } }
+    runs-on: macos-15
     timeout-minutes: 50
     steps:
       - run: |
@@ -15,6 +16,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - if: matrix.app == 'old'
+        run: git fetch -q --depth 1 origin c3ccf798772523b556211939693c52903f9b1d87 && git checkout c3ccf798772523b556211939693c52903f9b1d87 -- web/source/app.html
       - working-directory: app
         run: |
           npm ci && npm run sync

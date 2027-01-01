@@ -6,11 +6,11 @@ final class Touch: XCTestCase {
     return e.exists ? e.label : "no state" }
   func at(_ x: Double, _ y: Double) -> XCUICoordinate { app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)) }
   func say(_ s: String) { print("TOUCH| \(s)") }
-  func btn(_ t: String) { let b = app.webViews.buttons[t].firstMatch; if b.waitForExistence(timeout: 4) { b.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() } else { say("no button \(t)") } }
+  func btn(_ t: String) { let b = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", t)).firstMatch; if b.waitForExistence(timeout: 4) { b.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() } else { say("no button \(t)") } }
   func field(_ s: String, _ k: String) -> String { guard let r = s.range(of: "\"\(k)\":") else { return "?" }; return String(s[r.upperBound...].prefix(while: { $0 != "," })) }
   var colour = 0
   func check(_ name: String) { // new colour, a few taps, the eraser, the zoom button, a pinch
-    let pal = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Colour #' OR label BEGINSWITH 'Color #'")); colour += 1
+    let pal = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Color #'")); colour += 1
     let a = state(); let c = pal.element(boundBy: 1 + colour % 4); if c.exists { c.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() } else { say("no colours") }
     at(0.5, 0.38).tap(); at(0.42, 0.45).tap(); let b = state()
     btn("Eraser"); at(0.5, 0.38).tap(); let d = state(); btn("Eraser")
