@@ -270,7 +270,8 @@ async function carry(how){if(outing)return;outing=true;const url=$('oc').toDataU
   outing=false;if($('out').open)says(k)}
 $('osave').onclick=()=>carry('save');$('osend').onclick=()=>carry('send');
 /* player */
-let raf=0;const draw=()=>{raf||=requestAnimationFrame(frame)};
+/* a phone that was away for a moment can forget a frame it promised: after half a second it is asked again */
+let raf=0,asked=0;const draw=()=>{const t=performance.now();if(raf&&t-asked<500)return;cancelAnimationFrame(raf);asked=t;raf=requestAnimationFrame(frame)};
 let tween=null;
 function frame(t){raf=0;if(!cur)return;const d=dpr();let go=false;
   if(tween){const q=Math.min(1,(t-(tween.t0??=t))/tween.ms),e=1-(1-q)**3;for(const k of['s','x','y'])view[k]=tween.a[k]+(tween.b[k]-tween.a[k])*e;if(q<1)go=true;else tween=null}
@@ -305,8 +306,8 @@ const praise=()=>{const l=[...Array(10).keys()].map(i=>T['nice'+i]).filter(w=>w!
 function surprise(){const n=new Set(works().filter(w=>w.f.length>=BY[w.id].n/2).map(w=>w.id)).size,g=GIFTS.find(g=>!gifts.includes(g[0])&&n>=g[1]);if(g){gifts.push(g[0]);present=g[0]}}
 $('open').onclick=()=>{hang($('gc'),BY[present],[],1);$('gift').showModal()};
 $('glater').onclick=()=>{$('gift').close();present=null;palette()};$('gnow').onclick=()=>{const id=present;$('gift').close();open(id)};
-let ended=0;function finish(){ending=true;ended=Date.now();rub=false;const v=got(cur);v.done=true;v.at=Date.now();if(!Number.isInteger(v.fr)){const L=works().filter(w=>w.id!==cur.id)[0];v.fr=L?(frameOf(L.fr,L.id)+1)%FR:0}praise();surprise();store();hush();if(set.tick)Sound.done();const a=cur;palette();setTimeout(()=>{if(cur===a&&ending&&!playing&&complete()){noLines=.01;draw()}},500);draw()}
-function open(id){tally();eye?.disconnect();cur=BY[id];if(!cur)return home();const v=got(cur);pal=mood(cur,v.idea||0);filled=new Map(v.f);past=[];rub=false;present=null;if(v.done)praise();anims.clear();ending=v.done&&filled.size>0;noLines=ending&&complete()?1:0;playing=0;tween=null;bw=0;hush();
+let ended=0;function finish(){lift();ending=true;ended=Date.now();rub=false;const v=got(cur);v.done=true;v.at=Date.now();if(!Number.isInteger(v.fr)){const L=works().filter(w=>w.id!==cur.id)[0];v.fr=L?(frameOf(L.fr,L.id)+1)%FR:0}praise();surprise();store();hush();if(set.tick)Sound.done();const a=cur;palette();setTimeout(()=>{if(cur===a&&ending&&!playing&&complete()){noLines=.01;draw()}},500);draw()}
+function open(id){tally();lift();eye?.disconnect();cur=BY[id];if(!cur)return home();const v=got(cur);pal=mood(cur,v.idea||0);filled=new Map(v.f);past=[];rub=false;present=null;if(v.done)praise();anims.clear();ending=v.done&&filled.size>0;noLines=ending&&complete()?1:0;playing=0;tween=null;bw=0;hush();
   $('home').hidden=true;$('play').hidden=false;$('top').setAttribute('aria-label',name(cur));sel=first();palette();$('pal').scrollLeft=0;size()}
 let tt=0;function hush(){$('toast').hidden=true;clearTimeout(tt)}
 function note(t,c){$('toast').innerHTML=t;$('toast').dataset.c=c??'';$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(hush,4000)}
@@ -331,7 +332,7 @@ $('undo').onclick=()=>{const u=past.pop();if(!u)return;const r=cur.regs[u[0]];if
 $('rub').onclick=()=>{rub=!rub;palette();rub?note(T.rubon):hush();draw()};
 $('lock').onclick=()=>{set.lock=!set.lock;rub=false;store();if(set.lock&&complete())return finish();sel=first();palette();$('pal').scrollLeft=0;note(set.lock?T.lockon:T.lockoff);draw()};
 $('fin').onclick=()=>{if(filled.size){moveTo(fitView());finish()}};
-$('cont').onclick=()=>{ending=false;playing=0;noLines=0;filled=new Map(got(cur).f);got(cur).done=false;if(complete())set.lock=false;store();sel=first();palette();draw()};
+$('cont').onclick=()=>{lift();ending=false;playing=0;noLines=0;filled=new Map(got(cur).f);got(cur).done=false;if(complete())set.lock=false;store();sel=first();palette();draw()};
 const sheet=()=>{const b=h=>`<button data-h="${h.toLowerCase()}" style="background:${h}" aria-label="${T.col} ${h}" aria-pressed="${h.toLowerCase()===set.col}"></button>`;$('sw1').innerHTML=HUES.flat().map(b).join('');$('sw2').innerHTML=pal.map(b).join('');$('sheet').showModal();$('sheet').scrollTop=0};
 $('sheet').onclick=e=>{const b=e.target.closest('[data-h]');if(b)pick(b.dataset.h);if(b||e.target===$('sheet')||e.target.closest('#shut'))$('sheet').close()};
 /* colour ideas for the open picture */
@@ -350,14 +351,17 @@ $('again').onclick=()=>{const d=got(cur).done;$('sure').textContent=d?T.keepsure
 $('yes').onclick=()=>{$('dlg').close();const v=got(cur);if(v.done&&v.f.length)album=[{id:cur.id,f:v.f,at:v.at,fr:frameOf(v.fr,cur.id)},...album].slice(0,200);save[cur.id]={f:[],done:false,idea:v.idea||0};store();open(cur.id)};
 /* touch: one finger taps or pans, two fingers zoom */
 const pts=new Map;let start=null,moved=false;
+/* phones sometimes never say that a finger was lifted. It would stay here for good, and every later touch would count as the second finger of a zoom: nothing could be coloured or erased */
+const lift=()=>{pts.clear();moved=false};
 const pos=e=>{const b=cv.getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top}};
 const begin=()=>{const p=[...pts.values()];start={v:{...view},p:p.map(q=>({...q}))}};
-cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch{}if(!pts.size)moved=false;else moved=true;tween=null;pts.set(e.pointerId,pos(e));begin()};
+cv.onpointerdown=e=>{if(e.isPrimary)lift();try{cv.setPointerCapture(e.pointerId)}catch{}if(!pts.size)moved=false;else moved=true;tween=null;pts.set(e.pointerId,pos(e));begin()};
 cv.onpointermove=e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,pos(e));const p=[...pts.values()],q=start.p;
   if(p.length===1){const dx=p[0].x-q[0].x,dy=p[0].y-q[0].y;if(!moved&&Math.hypot(dx,dy)<10)return;moved=true;view=clamp({s:start.v.s,x:start.v.x+dx,y:start.v.y+dy})}
   else{const D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)||1,mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2,ox=(q[0].x+q[1].x)/2,oy=(q[0].y+q[1].y)/2;const f=fitView().s,s=Math.max(f,Math.min(f*9,start.v.s*D(p[0],p[1])/D(q[0],q[1])));view=clamp({s,x:mx-(ox-start.v.x)*s/start.v.s,y:my-(oy-start.v.y)*s/start.v.s})}draw()};
 cv.onpointerup=e=>{const p=pts.get(e.pointerId);pts.delete(e.pointerId);if(pts.size)begin();else if(p&&!moved)tap(p.x,p.y)};
 cv.onpointercancel=e=>{pts.delete(e.pointerId);if(pts.size)begin()};
+cv.addEventListener('contextrestored',()=>draw());for(const t of['blur','pagehide'])addEventListener(t,lift);document.addEventListener('visibilitychange',lift);
 cv.onwheel=e=>{e.preventDefault();const p=pos(e);tween=null;view=zoomAt(Math.exp(-e.deltaY*.002),p.x,p.y);draw()};
 addEventListener('keydown',e=>{if((cur||!$('album').hidden)&&e.key==='Escape'&&!document.querySelector('dialog[open]'))cur?leave():home()});
 document.fonts?.ready.then(()=>draw());
