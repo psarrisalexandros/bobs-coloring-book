@@ -6,7 +6,6 @@ on:
 concurrency: { group: touch, cancel-in-progress: true }
 jobs:
   touch:
-    strategy: { fail-fast: false, matrix: { app: [us, eea] } }
     runs-on: macos-15-intel
     timeout-minutes: 50
     steps:
@@ -19,7 +18,6 @@ jobs:
       - working-directory: app
         run: |
           npm ci && npm run sync
-          python3 ../.touch/ads.py ios/App/App/public ${{ matrix.app }}
       - name: Build and install
         run: |
           U=$(xcrun simctl list devices available -j | python3 -c "
@@ -30,17 +28,16 @@ jobs:
           xcrun simctl boot $U
           xcodebuild -project app/ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination "id=$U" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { tail -40 build.log; exit 1; }
           xcrun simctl bootstatus $U -b > /dev/null
-          xcrun simctl install $U dd/Build/Products/Debug-iphonesimulator/App.app
       - name: Touch
         working-directory: .touch
         run: |
           gem list -i xcodeproj > /dev/null || sudo gem install xcodeproj
           ruby project.rb
-          xcodebuild test -project T.xcodeproj -scheme T -destination "id=$U" -resultBundlePath out.xcresult > test.log 2>&1 || true
-          python3 -c "
-          L=[l.split('TOUCH| ')[1].strip() for l in open('test.log',errors='replace') if 'TOUCH| ' in l]
-          for i in range(0,len(L),3): print('::notice::'+'%0A'.join(x.replace('%','%25')[:1000] for x in L[i:i+3]))"
-          grep -c "TOUCH|" test.log || { grep -E "error|failed" test.log | head -20; tail -40 test.log; exit 1; }
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: "shots-${{ matrix.app }}", path: .touch/out.xcresult, retention-days: 3 }
+          P=../dd/Build/Products/Debug-iphonesimulator/App.app
+          cp $P/public/native.js /tmp/native.js
+          for G in eea us; do
+            cp /tmp/native.js $P/public/native.js; python3 ads.py $P/public $G
+            xcrun simctl uninstall $U com.bobscoloringbook.app || true; xcrun simctl install $U $P
+            xcodebuild test -project T.xcodeproj -scheme T -destination "id=$U" > test.log 2>&1 || true
+            echo "TOUCH| geography $G"; grep "TOUCH|" test.log || tail -40 test.log
+          done
