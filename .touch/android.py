@@ -15,6 +15,12 @@ while time.time()<end:
     L=[(t or d,b) for t,d,b in re.findall(r'text="([^"]*)"[^>]*?content-desc="([^"]*)"[^>]*?bounds="([^"]*)"',x)]
     now=' | '.join(t[:30] for t,_ in L if t)[:260]
     if now!=seen: print('TOUCH| screen',now,flush=True); seen=now
+    if 'asks for yo' in now:   # the button's own text has no width in the dump, so press where it is drawn
+        n+=1
+        if n<4: shot('before%d'%n)
+        adb('shell','input','tap','540',str(int(2400*483/700))); print('TOUCH| pressed the consent button',flush=True); time.sleep(2)
+        if n<4: shot('after%d'%n)
+        continue
     for t,b in L:
         if t in('Consent','Close','Close ad','Close Ad','Wait') or t.startswith('Interstitial close'):
             x1,y1,x2,y2=map(int,re.findall(r'\d+',b))
@@ -27,4 +33,4 @@ while time.time()<end:
     time.sleep(3)
 shot('end')
 for l in adb('logcat','-d').splitlines():
-    if re.search(r'ADS |shop:|FATAL|Receive consent action|Force finishing|ANR in',l): print('LOG|',l[:380])
+    if re.search(r'ADS |shop:|FATAL|Receive consent action|Force finishing|ANR in|Starting BridgeActivity|App (started|stopped|paused|destroyed|resumed)|Displayed com.bobs|Interstitial',l): print('LOG|',l[:380])
