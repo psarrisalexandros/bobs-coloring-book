@@ -31,6 +31,7 @@ jobs:
           print(L[-1][1]['udid']);print(L[-1],file=sys.stderr)")
           echo "U=$U" >> $GITHUB_ENV
           xcrun simctl boot $U
+          for i in 1 2 3 4; do xcodebuild -resolvePackageDependencies -project app/ios/App/App.xcodeproj -scheme App -derivedDataPath dd > r.log 2>&1 && break; sleep 20; done
           xcodebuild -project app/ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination "id=$U" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { tail -40 build.log; exit 1; }
           xcrun simctl bootstatus $U -b > /dev/null
       - name: Touch
