@@ -8,7 +8,7 @@ jobs:
   touch:
     runs-on: macos-15-intel
     timeout-minutes: 50
-    strategy: { fail-fast: false, matrix: { plugin: [old, mended] } }
+    strategy: { fail-fast: false, matrix: { plugin: [mended] } }
     steps:
       - run: |
           X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | tail -1)
@@ -44,6 +44,8 @@ jobs:
           xcrun simctl uninstall $U com.bobscoloringbook.app || true; xcrun simctl install $U $P
           xcodebuild build-for-testing -project T.xcodeproj -scheme T -destination "id=$U" -derivedDataPath tt > build.log 2>&1 || tail -30 build.log
           xcrun simctl launch --console-pty $U com.bobscoloringbook.app -AppleLanguages "(en)" -AppleLocale en_US > app.log 2>&1 &
+          (for i in $(seq 1 14); do sleep 25; xcrun simctl io $U screenshot s$i.png > /dev/null 2>&1; sips -Z 620 -s format jpeg -s formatOptions 45 s$i.png --out s$i.jpg > /dev/null 2>&1; echo "$(date +%H:%M:%S) $i" >> s.txt; done) &
           xcodebuild test-without-building -project T.xcodeproj -scheme T -destination "id=$U" -derivedDataPath tt > test.log 2>&1 || true
           grep "TOUCH|" test.log || tail -40 test.log
           echo "== app"; grep -iE "ADS |consent|interstitial|error" app.log | cut -c1-400 | head -120 || true
+          for i in $(seq 1 14); do [ -f s$i.jpg ] && echo "SHOT|i$i|$(base64 -i s$i.jpg | tr -d '\n')"; done; cat s.txt
