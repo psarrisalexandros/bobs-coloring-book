@@ -28,11 +28,13 @@ Settings > Secrets and variables > Actions. Android: `ANDROID_KEYSTORE_BASE64`, 
 
 Ως τότε όλα τα builds δείχνουν «Test Ad» και δεν αποφέρουν έσοδα. Μην πατάς ποτέ τις δικές σου πραγματικές διαφημίσεις.
 
-## Μέρος 4: αγορές (και στα δύο καταστήματα, ίδια IDs)
-| Product ID | Τύπος | Τιμή |
-|---|---|---|
-| `no_ads` | μία φορά (non-consumable) | 1 € |
-| `pack_1` ως `pack_5` | μία φορά (non-consumable) | 1 € το καθένα |
+## Μέρος 4: αγορές
+| Google Play | App Store | Τύπος | Τιμή |
+|---|---|---|---|
+| `no_ads` | `coloring_no_ads` | μία φορά (non-consumable) | 1 € |
+| `pack_1` ως `pack_5` | `coloring_pack_1` ως `coloring_pack_5` | μία φορά (non-consumable) | 1 € το καθένα |
+
+Η Apple δεν δέχεται ID που έχει ήδη άλλη εφαρμογή του ίδιου λογαριασμού, και το `no_ads` το έχει το Bob's House Defense. Τα IDs είναι στο `app/native/config.js`.
 
 Η εφαρμογή δείχνει την τιμή που ορίζει το κατάστημα, στο νόμισμα του χρήστη.
 

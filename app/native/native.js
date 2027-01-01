@@ -104,7 +104,7 @@
   };
 
   /* ---------------- purchases ---------------- */
-  var PROD = CFG.products, KEYS = Object.keys(PROD), store = null, storeReady = false, pending = {}, tell = null;
+  var PROD = CFG.products[PLATFORM === 'ios' ? 'ios' : 'android'], KEYS = Object.keys(PROD), store = null, storeReady = false, pending = {}, tell = null;
   var keyOf = function (id) { return KEYS.filter(function (k) { return PROD[k] === id; })[0]; };
   var owned = function () { return store ? KEYS.filter(function (k) { return store.owned(PROD[k]); }) : []; };
   var prices = function () {
